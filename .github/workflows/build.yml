@@ -84,7 +84,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential python3 libsdl2-dev libx11-dev libgl-dev libegl-dev \
-            libsdl2-ttf-dev libsdl2-image-dev pkg-config mingw-w64 gcc-mingw-w64-x86-64-win32 squashfs-tools zip zstd patchelf
+            libsdl2-ttf-dev libsdl2-image-dev pkg-config mingw-w64 gcc-mingw-w64-x86-64-win32 squashfs-tools zip zstd patchelf librsvg2-bin
       - name: Install AppImage tooling
         run: |
           curl -fsSL https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o /usr/local/bin/appimagetool
@@ -111,7 +111,10 @@ jobs:
           cat > "$APPDIR/smoke.svg" <<'EOF'
           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#333"/></svg>
           EOF
-          cp "$APPDIR/smoke.svg" "$APPDIR/.DirIcon"
+          rsvg-convert -w 64 -h 64 "$APPDIR/smoke.svg" -o "$APPDIR/smoke.png"
+          cp "$APPDIR/smoke.png" "$APPDIR/.DirIcon"
+          chmod -R a+rX "$APPDIR"
+          chmod a+rx "$APPDIR"
           APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 appimagetool "$APPDIR" /tmp/re-meat-appimage-smoke.AppImage
           file /tmp/re-meat-appimage-smoke.AppImage | grep -qi ELF
           APPIMAGE_EXTRACT_AND_RUN=1 /tmp/re-meat-appimage-smoke.AppImage | grep -q "AppImage smoke test passed"
