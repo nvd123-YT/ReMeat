@@ -196,6 +196,10 @@ def main():
             subprocess.run([sys.executable, os.path.join(helper_dir, "bundle_windows_deps.py"), stage], check=True)
         for p in [exe] + lib_paths:
             os.chmod(p, 0o755)
+        if a.platform == "macos":
+            app_bundle = os.path.join(stage, "SwitchRecomp.app")
+            subprocess.run(["codesign", "--force", "--deep", "--sign", "-", app_bundle], check=True)
+            subprocess.run(["codesign", "--verify", "--deep", "--strict", app_bundle], check=True)
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         if os.path.exists(a.out):
             os.unlink(a.out)   # zip updates in place and would keep entries that are gone now
