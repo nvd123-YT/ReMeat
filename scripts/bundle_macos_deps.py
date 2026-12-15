@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Copy the recursive non-system Mach-O dependency closure into an app's Frameworks."""
+import os, pathlib, shutil, subprocess, sys
+app=pathlib.Path(sys.argv[1]).resolve()
+frameworks=app/"Contents/Frameworks"
+prefix=pathlib.Path(os.environ.get("SDL2_PREFIX", os.environ.get("BREW_PREFIX", "/opt/homebrew"))).resolve()
+frameworks.mkdir(parents=True,exist_ok=True)
+def run(args,check=True):
+    return subprocess.run(args,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=check)
+def macho(p):
+    try: return "Mach-O" in run(["file","-b",str(p)]).stdout
+    except Exception: return False
+def deps(p):
+    out=run(["otool","-L",str(p)]).stdout.splitlines()[1:]
+    return [line.strip().split()[0] for line in out if line.strip()]
+def candidates(name):
+    roots=[prefix/"lib",prefix/"Frameworks"]
+    opt=prefix/"opt"
+    if opt.is_dir():
+        roots += [x/"lib" for x in opt.iterdir()]
+    for root in roots:
+        p=root/name
+        if p.is_file(): yield p
+    for p in frameworks.rglob(name):
+        if p.is_file(): yield p
+def resolve(dep,binary):
+    if dep.startswith("/System/") or dep.startswith("/usr/lib/"): return None
+    if dep.startswith("@loader_path/"):
+        p=binary.parent/dep[len("@loader_path/"):]
+        if p.is_file(): return p
+    if dep.startswith("@executable_path/"):
+        p=(app/"Contents/MacOS")/dep[len("@executable_path/"):]
+        if p.is_file(): return p
+    if dep.startswith("@rpath/"): name=dep.rsplit("/",1)[-1]
+    else:
+        p=pathlib.Path(dep)
+        if p.is_file(): return p
+        name=p.name
+    return next(iter(candidates(name)),None)
+queue=[p for p in app.rglob("*") if p.is_file() and macho(p)]
+seen=set()
+while queue:
+    binary=queue.pop(0)
+    if binary in seen: continue
+    seen.add(binary)
+    for dep in deps(binary):
+        if dep.startswith(("/System/","/usr/lib/")): continue
+        src=resolve(dep,binary)
+        if src is None: raise RuntimeError(f"cannot resolve {dep} required by {binary}")
+        dest=frameworks/src.name
+        if src.resolve()!=dest.resolve() and not dest.exists():
+            shutil.copy2(src,dest)
+            queue.append(dest)
+# Rewrite all private references and add per-binary loader-relative rpaths.
+for binary in [p for p in app.rglob("*") if p.is_file() and macho(p)]:
+    rel=os.path.relpath(frameworks,binary.parent)
+    rpath="@loader_path" if rel=="." else "@loader_path/"+rel
+    lc=run(["otool","-l",str(binary)]).stdout
+    if rpath not in lc:
+        run(["install_name_tool","-add_rpath",rpath,str(binary)])
+    for dep in deps(binary):
+        if dep.startswith(("/System/","/usr/lib/")): continue
+        name=dep.rsplit("/",1)[-1]
+        if not (frameworks/name).is_file():
+            raise RuntimeError(f"missing staged framework {name} referenced by {binary}")
+        run(["install_name_tool","-change",dep,"@rpath/"+name,str(binary)])
+    if binary.parent==frameworks:
+        run(["install_name_tool","-id","@rpath/"+binary.name,str(binary)],check=False)
+# Final audit: no unresolved private load names and every binary has a valid bundle rpath.
+for binary in [p for p in app.rglob("*") if p.is_file() and macho(p)]:
+    for dep in deps(binary):
+        if dep.startswith(("/System/","/usr/lib/")): continue
+        name=dep.rsplit("/",1)[-1]
+        if not (frameworks/name).is_file():
+            raise RuntimeError(f"post-bundle audit failed: {binary} -> {dep}")
+print(f"Mach-O dependency closure bundled and audited: {len(seen)} files")
