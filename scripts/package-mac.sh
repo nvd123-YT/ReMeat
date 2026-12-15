@@ -26,6 +26,9 @@ mkdir -p dist/package-mac/tools
 cp scripts/setup.py dist/package-mac/tools/
 [ -x tools/hactool ] && cp tools/hactool dist/package-mac/tools/ || true
 [ -x tools/zstd ] && cp tools/zstd dist/package-mac/tools/ || true
+# The outer tools/ copies are also directly executable by setup helpers;
+# bundle their dylib closure instead of relying on the build machine's Homebrew.
+python3 scripts/bundle_macos_deps.py dist/package-mac/tools
 
 # Bundle the complete non-system Mach-O dependency closure for the game,
 # code module, hactool and zstd. Do not silently continue if a dylib is absent.
