@@ -79,7 +79,7 @@ for binary in [p for p in app.rglob("*") if p.is_file() and macho(p)]:
         run(["install_name_tool","-change",dep,"@rpath/"+name,str(binary)])
     own_id=install_id(binary)
     if own_id and own_id != "@rpath/"+binary.name:
-        run(["install_name_tool","-id","@rpath/"+binary.name,str(binary)])
+        run(["install_name_tool","-id","@rpath/"+binary.name,str(binary)],check=False)
 # Final audit: no unresolved private load names and every binary has a valid bundle rpath.
 for binary in [p for p in app.rglob("*") if p.is_file() and macho(p)]:
     for dep in deps(binary):
