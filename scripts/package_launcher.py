@@ -176,13 +176,24 @@ def main():
 
         if a.platform == "macos":
             mac_fix_names(root, exe, lib_paths)
+            # Re-scan the complete app (tool + runtime + SDL dylibs) and copy
+            # every transitive non-system dependency, not just the three SDL
+            # libraries named above. The helper audits the final install names.
+            helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bundle_macos_deps.py")
+            subprocess.run([sys.executable, helper, os.path.join(stage, "SwitchRecomp.app")], check=True)
             subprocess.run(["codesign", "--force", "--deep", "--sign", "-",
-                            os.path.join(stage, "SwitchRecomp.app")], capture_output=True)
+                            os.path.join(stage, "SwitchRecomp.app")], check=True)
             # a seeded game exe keeps its old .app signature (bound to that app's Info.plist, invalid
             # here, and invalidated by the rpath edit): sign it standalone as the last word
             for gexe in game_exes:
                 subprocess.run(["codesign", "--force", "--sign", "-", gexe], capture_output=True)
 
+        # Runtime and GUI executable dependencies must travel with the launcher too.
+        helper_dir = os.path.dirname(os.path.abspath(__file__))
+        if a.platform == "linux":
+            subprocess.run([sys.executable, os.path.join(helper_dir, "bundle_linux_deps.py"), stage], check=True)
+        elif a.platform == "win64":
+            subprocess.run([sys.executable, os.path.join(helper_dir, "bundle_windows_deps.py"), stage], check=True)
         for p in [exe] + lib_paths:
             os.chmod(p, 0o755)
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
