@@ -2,7 +2,9 @@
 """Copy the recursive non-system Mach-O dependency closure into an app's Frameworks."""
 import os, pathlib, shutil, subprocess, sys
 app=pathlib.Path(sys.argv[1]).resolve()
-frameworks=app/"Contents/Frameworks"
+contents=app/"Contents"
+frameworks=(contents/"Frameworks") if contents.is_dir() else (app/"Frameworks")
+executable_root=(contents/"MacOS") if (contents/"MacOS").is_dir() else app
 prefix_value=os.environ.get("SDL2_PREFIX") or os.environ.get("BREW_PREFIX")
 if not prefix_value and shutil.which("brew"):
     prefix_value=subprocess.check_output(["brew","--prefix"],text=True).strip()
@@ -32,7 +34,7 @@ def resolve(dep,binary):
         p=binary.parent/dep[len("@loader_path/"):]
         if p.is_file(): return p
     if dep.startswith("@executable_path/"):
-        p=(app/"Contents/MacOS")/dep[len("@executable_path/"):]
+        p=executable_root/dep[len("@executable_path/"):]
         if p.is_file(): return p
     if dep.startswith("@rpath/"): name=dep.rsplit("/",1)[-1]
     else:
