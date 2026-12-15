@@ -1,43 +1,59 @@
 #!/bin/sh
-# Package dist/linux/<game> into dist/ReMeat-linux.tar.gz and an AppImage.
-set -e
+# Build a relocatable Linux tarball and a real AppImage (not raw SquashFS).
+set -eu
 cd "$(dirname "$0")/.."
 . ./game.config
 SRC="dist/linux/$OUT_NAME"
 PKG="dist/package-linux"
-rm -rf "$PKG" && mkdir -p "$PKG"
+rm -rf "$PKG"
+mkdir -p "$PKG"
+for required in "$SRC/$OUT_NAME" "$SRC/${OUT_NAME}_code.so" "$SRC/$OUT_NAME.ini"; do
+  [ -f "$required" ] || { echo "Required build output missing: $required" >&2; exit 1; }
+done
 cp "$SRC/$OUT_NAME" "$SRC/${OUT_NAME}_code.so" "$SRC/$OUT_NAME.ini" "$PKG/"
 mkdir -p "$PKG/${OUT_NAME}_data/mods" "$PKG/${OUT_NAME}_data/states"
-cp -R "$SRC/${OUT_NAME}_data/exefs" "$PKG/${OUT_NAME}_data/" 2>/dev/null || true
-cp "$SRC/${OUT_NAME}_data/control.nacp" "$SRC/${OUT_NAME}_data/icon_AmericanEnglish.dat" "$PKG/${OUT_NAME}_data/" 2>/dev/null || true
+[ ! -d "$SRC/${OUT_NAME}_data/exefs" ] || cp -R "$SRC/${OUT_NAME}_data/exefs" "$PKG/${OUT_NAME}_data/"
+for data in control.nacp icon_AmericanEnglish.dat; do
+  [ ! -f "$SRC/${OUT_NAME}_data/$data" ] || cp "$SRC/${OUT_NAME}_data/$data" "$PKG/${OUT_NAME}_data/"
+done
 cp recomplauncher.json "$PKG/"
 cp scripts/FIRST-RUN.txt "$PKG/"
-mkdir -p "$PKG/tools" && cp scripts/setup.py "$PKG/tools/"
-[ -x tools/hactool ] && cp tools/hactool "$PKG/tools/" || true
-[ -x tools/zstd ] && cp tools/zstd "$PKG/tools/" || true
+mkdir -p "$PKG/tools"
+cp scripts/setup.py "$PKG/tools/"
+[ ! -x tools/hactool ] || cp tools/hactool "$PKG/tools/"
+[ ! -x tools/zstd ] || cp tools/zstd "$PKG/tools/"
+command -v patchelf >/dev/null 2>&1 || { echo "patchelf is required to make the Linux bundle relocatable" >&2; exit 1; }
+python3 scripts/bundle_linux_deps.py "$PKG"
 tar -czf "dist/$LAUNCHER_NAME-linux.tar.gz" -C "$PKG" .
+echo "packaged: dist/$LAUNCHER_NAME-linux.tar.gz"
 
-# AppImage (self-extracting squashfs with an AppRun that finds the exe next to it)
-if command -v mksquashfs >/dev/null 2>&1; then
-  APPDIR=$(mktemp -d)
-  cp -R "$PKG"/* "$APPDIR/"
-  cat > "$APPDIR/AppRun" <<EOF
+APPIMAGETOOL="${APPIMAGETOOL:-appimagetool}"
+command -v "$APPIMAGETOOL" >/dev/null 2>&1 || { echo "appimagetool is required; refusing to label raw SquashFS as .AppImage" >&2; exit 1; }
+APPDIR=$(mktemp -d)
+trap 'rm -rf "$APPDIR"' EXIT
+cp -R "$PKG/." "$APPDIR/"
+cat > "$APPDIR/AppRun" <<EOF
 #!/bin/sh
-exec "\$(dirname "\$0")/$OUT_NAME" "\$@"
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/$OUT_NAME" "$@"
 EOF
-  chmod +x "$APPDIR/$OUT_NAME" "$APPDIR/AppRun"
-  # icon + desktop entry (AppImage spec basics)
-  cp "$EXTRACTED_DIR/control/icon_AmericanEnglish.dat" "$APPDIR/$OUT_NAME.png" 2>/dev/null || true
-  cat > "$APPDIR/$OUT_NAME.desktop" <<EOF
+chmod +x "$APPDIR/AppRun" "$APPDIR/$OUT_NAME"
+cat > "$APPDIR/$OUT_NAME.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=$GAME_NAME
 Exec=$OUT_NAME
 Icon=$OUT_NAME
 Categories=Game;
+Terminal=false
 EOF
-  mksquashfs "$APPDIR" "dist/$LAUNCHER_NAME.AppImage" -quiet -comp zstd
-  rm -rf "$APPDIR"
-  echo "packaged: dist/$LAUNCHER_NAME.AppImage"
-fi
-echo "packaged: dist/$LAUNCHER_NAME-linux.tar.gz"
+# appimagetool needs a valid icon file. Use a minimal portable SVG if no
+# converted game icon is available; keep the icon and desktop names aligned.
+cat > "$APPDIR/$OUT_NAME.svg" <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#222"/><path d="M28 92V36h18l18 27 18-27h18v56H82V65L64 91 46 65v27z" fill="#fff"/></svg>
+EOF
+cp "$APPDIR/$OUT_NAME.svg" "$APPDIR/.DirIcon"
+APPIMAGE_ARCH=x86_64 "$APPIMAGETOOL" "$APPDIR" "dist/$LAUNCHER_NAME.AppImage"
+chmod +x "dist/$LAUNCHER_NAME.AppImage"
+file "dist/$LAUNCHER_NAME.AppImage" | grep -qi 'AppImage\|ELF' || { echo "AppImage output failed file-type check" >&2; exit 1; }
+echo "packaged: dist/$LAUNCHER_NAME.AppImage"
