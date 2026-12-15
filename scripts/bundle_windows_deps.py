@@ -6,7 +6,7 @@ gcc=os.environ.get("MINGW_CC","x86_64-w64-mingw32-gcc")
 objdump=os.environ.get("MINGW_OBJDUMP","x86_64-w64-mingw32-objdump")
 if not shutil.which(gcc) or not shutil.which(objdump):
     raise SystemExit("MinGW gcc and objdump are required for the Windows dependency audit")
-system={"kernel32.dll","user32.dll","gdi32.dll","advapi32.dll","shell32.dll","ole32.dll","oleaut32.dll","comdlg32.dll","winmm.dll","ws2_32.dll","version.dll","setupapi.dll","crypt32.dll","bcrypt.dll","d3d11.dll","dxgi.dll","dxguid.dll","ntdll.dll","ucrtbase.dll","secur32.dll","wintrust.dll","imm32.dll","shlwapi.dll","rpcrt4.dll","msvcrt.dll"}
+system={"kernel32.dll","user32.dll","gdi32.dll","advapi32.dll","shell32.dll","ole32.dll","oleaut32.dll","comdlg32.dll","winmm.dll","ws2_32.dll","version.dll","setupapi.dll","crypt32.dll","bcrypt.dll","d3d11.dll","dxgi.dll","dxguid.dll","ntdll.dll","ucrtbase.dll","secur32.dll","wintrust.dll","imm32.dll","shlwapi.dll","rpcrt4.dll","msvcrt.dll","mf.dll","mfplat.dll","mfreadwrite.dll","mfuuid.dll","mfcore.dll","mfplay.dll","mfmediaengine.dll","mfperfhelper.dll","propsys.dll","evr.dll","strmiids.dll","wmcodecdspuuid.dll","avrt.dll","mmdevapi.dll","dxva2.dll","d3dcompiler_47.dll","xaudio2_8.dll"}
 def imports(p):
     out=subprocess.check_output([objdump,"-p",str(p)],text=True,errors="replace")
     return [line.split("DLL Name:",1)[1].strip() for line in out.splitlines() if "DLL Name:" in line]
