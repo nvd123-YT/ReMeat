@@ -16,6 +16,10 @@ mkdir -p "$PKG/tools" && cp scripts/setup.py "$PKG/tools/"
 [ -x tools/hactool.exe ] && cp tools/hactool.exe "$PKG/tools/" || true
 [ -x tools/hactool ] && cp tools/hactool "$PKG/tools/hactool.exe" || true
 [ -x tools/zstd.exe ] && cp tools/zstd.exe "$PKG/tools/" || true
+# The build runs under MinGW on the Linux CI runner. Copy the recursive PE
+# runtime closure (libstdc++, libgcc, winpthread, etc.) and fail on any
+# unresolved non-Windows import before creating the archive.
+python3 scripts/bundle_windows_deps.py "$PKG"
 rm -f "dist/$LAUNCHER_NAME-windows.zip"
 (cd "$PKG" && zip -qr "../$LAUNCHER_NAME-windows.zip" .)
 echo "packaged: dist/$LAUNCHER_NAME-windows.zip"
