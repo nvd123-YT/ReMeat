@@ -21,8 +21,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate packaging helpers and shell scripts
         run: |
+          test -f scripts/bundle_linux_deps.py
+          test -f scripts/bundle_macos_deps.py
+          test -f scripts/bundle_windows_deps.py
           python3 -m py_compile scripts/bundle_linux_deps.py scripts/bundle_macos_deps.py scripts/bundle_windows_deps.py scripts/package_launcher.py
           sh -n scripts/build.sh scripts/package-linux.sh scripts/package-mac.sh scripts/package-win.sh
+          grep -q 'appimagetool' scripts/package-linux.sh
+          grep -q 'bundle_macos_deps.py' scripts/package-mac.sh
+          grep -q 'bundle_windows_deps.py' scripts/package-win.sh
           git diff --check
   macos:
     runs-on: ${{ vars.REMEAT_MACOS_RUNNER || 'macos-latest' }}
