@@ -66,7 +66,7 @@ EOF
 
 # ad-hoc sign so Gatekeeper lets it run after the usual right-click/open dance
 codesign --force --deep --sign - "$APP"
-codesign --verify --deep --strict "$APP" || echo "warning: signature verify failed (Gatekeeper may refuse quarantined copies; the DMG below is unaffected)"
+codesign --verify --deep --strict "$APP" || { echo "ERROR: app signature verification failed" >&2; exit 1; }
 
 # zip via ditto (preserves the xattrs carrying nested signatures; plain zip/unzip drops them
 # and Gatekeeper then refuses the app) + a DMG, which is byte-exact and the safe download format
