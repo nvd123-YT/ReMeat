@@ -32,11 +32,12 @@ command -v "$APPIMAGETOOL" >/dev/null 2>&1 || { echo "appimagetool is required; 
 APPDIR=$(mktemp -d)
 trap 'rm -rf "$APPDIR"' EXIT
 cp -R "$PKG/." "$APPDIR/"
-cat > "$APPDIR/AppRun" <<EOF
+cat > "$APPDIR/AppRun" <<'EOF'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/$OUT_NAME" "$@"
+exec "$HERE/APP_EXECUTABLE" "$@"
 EOF
+sed -i "s/APP_EXECUTABLE/$OUT_NAME/" "$APPDIR/AppRun"
 chmod +x "$APPDIR/AppRun" "$APPDIR/$OUT_NAME"
 cat > "$APPDIR/$OUT_NAME.desktop" <<EOF
 [Desktop Entry]
