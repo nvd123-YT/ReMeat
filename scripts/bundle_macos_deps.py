@@ -15,9 +15,14 @@ def run(args,check=True):
 def macho(p):
     try: return "Mach-O" in run(["file","-b",str(p)]).stdout
     except Exception: return False
+def install_id(p):
+    out=run(["otool","-D",str(p)],check=False).stdout.splitlines()
+    return out[1].strip() if len(out)>1 and out[1].strip() else None
 def deps(p):
     out=run(["otool","-L",str(p)]).stdout.splitlines()[1:]
-    return [line.strip().split()[0] for line in out if line.strip()]
+    values=[line.strip().split()[0] for line in out if line.strip()]
+    own_id=install_id(p)
+    return [dep for dep in values if dep != own_id]
 def candidates(name):
     roots=[prefix/"lib",prefix/"Frameworks"]
     opt=prefix/"opt"
@@ -72,8 +77,9 @@ for binary in [p for p in app.rglob("*") if p.is_file() and macho(p)]:
         if not (frameworks/name).is_file():
             raise RuntimeError(f"missing staged framework {name} referenced by {binary}")
         run(["install_name_tool","-change",dep,"@rpath/"+name,str(binary)])
-    if binary.parent==frameworks:
-        run(["install_name_tool","-id","@rpath/"+binary.name,str(binary)],check=False)
+    own_id=install_id(binary)
+    if own_id and own_id != "@rpath/"+binary.name:
+        run(["install_name_tool","-id","@rpath/"+binary.name,str(binary)])
 # Final audit: no unresolved private load names and every binary has a valid bundle rpath.
 for binary in [p for p in app.rglob("*") if p.is_file() and macho(p)]:
     for dep in deps(binary):
