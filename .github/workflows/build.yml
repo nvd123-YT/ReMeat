@@ -90,6 +90,31 @@ jobs:
           curl -fsSL https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o /usr/local/bin/appimagetool
           chmod +x /usr/local/bin/appimagetool
           APPIMAGE_EXTRACT_AND_RUN=1 appimagetool --version
+      - name: Smoke-test real AppImage generation
+        run: |
+          set -euo pipefail
+          APPDIR="$(mktemp -d)"
+          trap 'rm -rf "$APPDIR" /tmp/re-meat-appimage-smoke.AppImage' EXIT
+          cat > "$APPDIR/AppRun" <<'EOF'
+          #!/bin/sh
+          echo "AppImage smoke test passed"
+          EOF
+          chmod +x "$APPDIR/AppRun"
+          cat > "$APPDIR/smoke.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Packaging Smoke Test
+          Exec=AppRun
+          Icon=smoke
+          Categories=Utility;
+          EOF
+          cat > "$APPDIR/smoke.svg" <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#333"/></svg>
+          EOF
+          cp "$APPDIR/smoke.svg" "$APPDIR/.DirIcon"
+          APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGE_ARCH=x86_64 appimagetool "$APPDIR" /tmp/re-meat-appimage-smoke.AppImage
+          file /tmp/re-meat-appimage-smoke.AppImage | grep -qi ELF
+          APPIMAGE_EXTRACT_AND_RUN=1 /tmp/re-meat-appimage-smoke.AppImage | grep -q "AppImage smoke test passed"
       - name: Build runtimes (linux x11, headless, windows cross)
         run: |
           python3 engine/switchrecomp.py --build-runtime --target linux --backend x11 --cc gcc
