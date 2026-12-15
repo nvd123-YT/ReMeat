@@ -15,6 +15,11 @@ mkdir -p "$APP/Contents/MacOS/${OUT_NAME}_data"
 cp -R "$SRC/${OUT_NAME}_data/exefs" "$APP/Contents/MacOS/${OUT_NAME}_data/" 2>/dev/null || true
 cp "$SRC/${OUT_NAME}_data/control.nacp" "$SRC/${OUT_NAME}_data/icon_AmericanEnglish.dat" "$APP/Contents/MacOS/${OUT_NAME}_data/" 2>/dev/null || true
 mkdir -p "$APP/Contents/MacOS/mods" "$APP/Contents/MacOS/states"
+# the first-launch extractor rides inside the app too, so a dragged-out .app can still set itself up
+mkdir -p "$APP/Contents/MacOS/tools"
+cp scripts/setup.py "$APP/Contents/MacOS/tools/"
+[ -x tools/hactool ] && cp tools/hactool "$APP/Contents/MacOS/tools/" || true
+[ -x tools/zstd ] && cp tools/zstd "$APP/Contents/MacOS/tools/" || true
 cp recomplauncher.json dist/package-mac/
 cp scripts/FIRST-RUN.txt dist/package-mac/
 mkdir -p dist/package-mac/tools
