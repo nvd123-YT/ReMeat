@@ -13,7 +13,7 @@ The bundle is everything the tool needs to run and to recompile games:
   games/            where games are made and found (empty here, or seeded with --game-dir)
 
 usage: package_launcher.py --platform macos|linux|win64 --tool BIN --runtime BIN
-                           --libdir DIR --engine DIR --out ARCHIVE [--game-dir DIR]
+                           --libdir DIR --engine DIR --out ARCHIVE [--game-dir DIR] [--tools-dir DIR]
 """
 import argparse, glob, os, plistlib, shutil, subprocess, sys, tempfile
 
@@ -86,6 +86,7 @@ def main():
     ap.add_argument("--engine", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--game-dir", help="game folder to seed games/<name> with (exe, code module, _data)")
+    ap.add_argument("--tools-dir", help="dir with hactool[.exe]/zstd[.exe] binaries to bundle in tools/ (for the in-launcher extractor)")
     a = ap.parse_args()
 
     stage = tempfile.mkdtemp(prefix="launcher-")
@@ -113,6 +114,19 @@ def main():
         shutil.copy2(a.tool, os.path.join(exedir, TOOL_NAME[a.platform]))
         os.makedirs(os.path.join(root, "bin"))
         shutil.copy2(a.runtime, os.path.join(root, "bin", RUNTIME_NAME[a.platform]))
+        # the extractor (Recompile tile accepts .nsp/.xci/.nup): setup.py + its tools
+        setup_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "setup.py")
+        if os.path.exists(setup_src):
+            os.makedirs(os.path.join(root, "scripts"), exist_ok=True)
+            shutil.copy2(setup_src, os.path.join(root, "scripts", "setup.py"))
+        if a.tools_dir:
+            tdst = os.path.join(root, "tools")
+            os.makedirs(tdst, exist_ok=True)
+            pats = ("hactool.exe", "zstd.exe") if a.platform == "win64" else ("hactool", "zstd")
+            for pat in pats:
+                p = os.path.join(a.tools_dir, pat)
+                if os.path.isfile(p):
+                    shutil.copy2(p, os.path.join(tdst, pat))
         ver = subprocess.run(["git", "-C", a.engine, "rev-parse", "--short=10", "HEAD"],
                              capture_output=True, text=True).stdout.strip() or "dev"
         with open(os.path.join(root, "bin", "runtime_version.txt"), "w") as f:
@@ -176,6 +190,11 @@ def main():
             os.unlink(a.out)   # zip updates in place and would keep entries that are gone now
         if a.platform == "linux":
             subprocess.run(["tar", "-czf", os.path.abspath(a.out), "-C", stage, "."], check=True)
+        elif a.platform == "macos":
+            # DMG, not zip: zip extraction (other than Finder's) drops the xattrs that carry
+            # nested code signatures, and Gatekeeper then refuses the app. A DMG is byte-exact.
+            subprocess.run(["hdiutil", "create", "-volname", "SwitchRecomp", "-srcfolder", stage,
+                            "-ov", "-format", "UDZO", os.path.abspath(a.out)], check=True)
         else:
             # --symlinks: a seeded game may link its romfs in; store the link, not 200 MB of files
             subprocess.run(["zip", "-qr", "--symlinks", os.path.abspath(a.out), "."],

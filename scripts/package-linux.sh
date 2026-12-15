@@ -11,6 +11,7 @@ mkdir -p "$PKG/${OUT_NAME}_data/mods" "$PKG/${OUT_NAME}_data/states"
 cp -R "$SRC/${OUT_NAME}_data/exefs" "$PKG/${OUT_NAME}_data/" 2>/dev/null || true
 cp "$SRC/${OUT_NAME}_data/control.nacp" "$SRC/${OUT_NAME}_data/icon_AmericanEnglish.dat" "$PKG/${OUT_NAME}_data/" 2>/dev/null || true
 cp recomplauncher.json "$PKG/"
+cp scripts/FIRST-RUN.txt "$PKG/"
 mkdir -p "$PKG/tools" && cp scripts/setup.py "$PKG/tools/"
 [ -x tools/hactool ] && cp tools/hactool "$PKG/tools/" || true
 [ -x tools/zstd ] && cp tools/zstd "$PKG/tools/" || true
