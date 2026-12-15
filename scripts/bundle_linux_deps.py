@@ -20,7 +20,8 @@ def needed(p):
         if not m: m=re.match(r"\s*(/[^\s]+)", line)
         if m:
             src=pathlib.Path(m.group(1)).resolve()
-            name=line.strip().split()[0]
+            requested=line.strip().split()[0]
+            name=os.path.basename(requested)
             if not name.startswith(system): found.append((name,src))
     return found
 queue=[p for p in root.rglob("*") if is_elf(p)]
