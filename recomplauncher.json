@@ -6,10 +6,20 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your Super Meat Boy (.nsp)",
+      "label": "Your Super Meat Boy (.nsp/.xci/.nup)",
       "role": "game",
       "formats": [
-        { "type": "file", "extensions": ["nsp"], "requires": ["keys"] }
+        {
+          "type": "file",
+          "extensions": [
+            "nsp",
+            "xci",
+            "nup"
+          ],
+          "requires": [
+            "keys"
+          ]
+        }
       ]
     },
     {
@@ -20,7 +30,11 @@
     }
   ],
   "prepare": {
-    "program": ["python3", "py", "python"],
+    "program": [
+      "python3",
+      "py",
+      "python"
+    ],
     "args": [
       "{install}/tools/setup.py",
       "--progress-lines",
@@ -35,26 +49,46 @@
     ]
   },
   "start": {
-    "program": ["ReMeat.app", "SuperMeatBoy.exe", "SuperMeatBoy.AppImage", "SuperMeatBoy"]
+    "program": [
+      "ReMeat.app",
+      "SuperMeatBoy.exe",
+      "SuperMeatBoy.AppImage",
+      "SuperMeatBoy"
+    ]
   },
   "config": [
     {
       "id": "main",
       "format": "ini",
       "file": [
-        { "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy.ini", "if": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy.ini" },
-        { "path": "{install}/SuperMeatBoy.ini" }
+        {
+          "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy.ini",
+          "if": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy.ini"
+        },
+        {
+          "path": "{install}/SuperMeatBoy.ini"
+        }
       ]
     }
   ],
   "folders": {
     "saves": [
-      { "path": "{install}/SuperMeatBoy_data/save", "if": "{install}/SuperMeatBoy_data/save" },
-      { "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save" }
+      {
+        "path": "{install}/SuperMeatBoy_data/save",
+        "if": "{install}/SuperMeatBoy_data/save"
+      },
+      {
+        "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save"
+      }
     ],
     "logs": [
-      { "path": "{install}", "if": "{install}/SuperMeatBoy.log" },
-      { "path": "{install}/ReMeat.app/Contents/MacOS" }
+      {
+        "path": "{install}",
+        "if": "{install}/SuperMeatBoy.log"
+      },
+      {
+        "path": "{install}/ReMeat.app/Contents/MacOS"
+      }
     ]
   },
   "saves": [
@@ -68,10 +102,22 @@
       "help": "1 = docked (1920x1080), 0 = handheld (1280x720)",
       "group": "Display",
       "choices": [
-        { "label": "Handheld", "set": { "Display/docked": "0" } },
-        { "label": "TV", "set": { "Display/docked": "1" } }
+        {
+          "label": "Handheld",
+          "set": {
+            "Display/docked": "0"
+          }
+        },
+        {
+          "label": "TV",
+          "set": {
+            "Display/docked": "1"
+          }
+        }
       ],
-      "defaults": { "Display/docked": "1" }
+      "defaults": {
+        "Display/docked": "1"
+      }
     },
     {
       "id": "aspect",
@@ -79,21 +125,50 @@
       "help": "Keep letterboxes like the console; Fill covers ultrawide screens (crops top/bottom); Stretch fills distorted.",
       "group": "Display",
       "choices": [
-        { "label": "Keep", "set": { "Display/aspect": "keep" } },
-        { "label": "Fill", "set": { "Display/aspect": "fill" } },
-        { "label": "Stretch", "set": { "Display/aspect": "stretch" } }
+        {
+          "label": "Keep",
+          "set": {
+            "Display/aspect": "keep"
+          }
+        },
+        {
+          "label": "Fill",
+          "set": {
+            "Display/aspect": "fill"
+          }
+        },
+        {
+          "label": "Stretch",
+          "set": {
+            "Display/aspect": "stretch"
+          }
+        }
       ],
-      "defaults": { "Display/aspect": "keep" }
+      "defaults": {
+        "Display/aspect": "keep"
+      }
     },
     {
       "id": "fullscreen",
       "label": "Fullscreen",
       "group": "Display",
       "choices": [
-        { "label": "Windowed", "set": { "Display/fullscreen": "0" } },
-        { "label": "Fullscreen", "set": { "Display/fullscreen": "1" } }
+        {
+          "label": "Windowed",
+          "set": {
+            "Display/fullscreen": "0"
+          }
+        },
+        {
+          "label": "Fullscreen",
+          "set": {
+            "Display/fullscreen": "1"
+          }
+        }
       ],
-      "defaults": { "Display/fullscreen": "1" }
+      "defaults": {
+        "Display/fullscreen": "1"
+      }
     },
     {
       "id": "resolution",
@@ -101,34 +176,90 @@
       "help": "1 = native, 2 = double, up to 8x. Higher needs a faster GPU.",
       "group": "Graphics",
       "choices": [
-        { "label": "Native", "set": { "Graphics/resolution": "1" } },
-        { "label": "1.5x", "set": { "Graphics/resolution": "1.5" } },
-        { "label": "2x", "set": { "Graphics/resolution": "2" } },
-        { "label": "3x", "set": { "Graphics/resolution": "3" } },
-        { "label": "4x", "set": { "Graphics/resolution": "4" } }
+        {
+          "label": "Native",
+          "set": {
+            "Graphics/resolution": "1"
+          }
+        },
+        {
+          "label": "1.5x",
+          "set": {
+            "Graphics/resolution": "1.5"
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "Graphics/resolution": "2"
+          }
+        },
+        {
+          "label": "3x",
+          "set": {
+            "Graphics/resolution": "3"
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "Graphics/resolution": "4"
+          }
+        }
       ],
-      "defaults": { "Graphics/resolution": "1" }
+      "defaults": {
+        "Graphics/resolution": "1"
+      }
     },
     {
       "id": "shadows",
       "label": "Shadows",
       "group": "Graphics",
       "choices": [
-        { "label": "On", "set": { "Graphics/shadows": "1" } },
-        { "label": "Off (faster)", "set": { "Graphics/shadows": "0" } }
+        {
+          "label": "On",
+          "set": {
+            "Graphics/shadows": "1"
+          }
+        },
+        {
+          "label": "Off (faster)",
+          "set": {
+            "Graphics/shadows": "0"
+          }
+        }
       ],
-      "defaults": { "Graphics/shadows": "1" }
+      "defaults": {
+        "Graphics/shadows": "1"
+      }
     },
     {
       "id": "fps_limit",
       "label": "Frame rate limit",
       "group": "Performance",
       "choices": [
-        { "label": "60", "set": { "Performance/fps_limit": "1" } },
-        { "label": "30 shown", "set": { "Performance/fps_limit": "30" } },
-        { "label": "Unlimited", "set": { "Performance/fps_limit": "0" } }
+        {
+          "label": "60",
+          "set": {
+            "Performance/fps_limit": "1"
+          }
+        },
+        {
+          "label": "30 shown",
+          "set": {
+            "Performance/fps_limit": "30"
+          }
+        },
+        {
+          "label": "Unlimited",
+          "set": {
+            "Performance/fps_limit": "0"
+          }
+        }
       ],
-      "defaults": { "Performance/fps_limit": "1" }
+      "defaults": {
+        "Performance/fps_limit": "1"
+      }
     },
     {
       "id": "vsync",
@@ -136,10 +267,22 @@
       "help": "Meat Boy's timing is frame-based: keep this on for a locked 60.",
       "group": "Performance",
       "choices": [
-        { "label": "On", "set": { "Performance/forced_vsync": "1" } },
-        { "label": "Off", "set": { "Performance/forced_vsync": "0" } }
+        {
+          "label": "On",
+          "set": {
+            "Performance/forced_vsync": "1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "Performance/forced_vsync": "0"
+          }
+        }
       ],
-      "defaults": { "Performance/forced_vsync": "1" }
+      "defaults": {
+        "Performance/forced_vsync": "1"
+      }
     },
     {
       "id": "mods",
@@ -147,10 +290,22 @@
       "help": "Loose RomFS mod packs from the mods/ folders next to the game and in its _data folder (each subfolder is one pack mirroring the romfs).",
       "group": "Mods",
       "choices": [
-        { "label": "On", "set": { "Mods/mods": "1" } },
-        { "label": "Off", "set": { "Mods/mods": "0" } }
+        {
+          "label": "On",
+          "set": {
+            "Mods/mods": "1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "Mods/mods": "0"
+          }
+        }
       ],
-      "defaults": { "Mods/mods": "1" }
+      "defaults": {
+        "Mods/mods": "1"
+      }
     },
     {
       "id": "emu_mods",
@@ -158,10 +313,22 @@
       "help": "Also apply RomFS mods from your Ryujinx (mods/contents/<title id>/<mod>/romfs and sdcard atmosphere mods) and Eden (load/<title id>/<mod>/romfs) folders.",
       "group": "Mods",
       "choices": [
-        { "label": "On", "set": { "Mods/emu_mods": "1" } },
-        { "label": "Off", "set": { "Mods/emu_mods": "0" } }
+        {
+          "label": "On",
+          "set": {
+            "Mods/emu_mods": "1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "Mods/emu_mods": "0"
+          }
+        }
       ],
-      "defaults": { "Mods/emu_mods": "1" }
+      "defaults": {
+        "Mods/emu_mods": "1"
+      }
     },
     {
       "id": "emu_saves",
@@ -169,12 +336,34 @@
       "help": "If this game has no save yet, use your emulator account save for it (same files, progress carries over both ways). Our own save wins once it has files.",
       "group": "Mods",
       "choices": [
-        { "label": "Auto", "set": { "Mods/emu_saves": "1" } },
-        { "label": "Eden", "set": { "Mods/emu_saves": "eden" } },
-        { "label": "Ryujinx", "set": { "Mods/emu_saves": "ryujinx" } },
-        { "label": "Off", "set": { "Mods/emu_saves": "0" } }
+        {
+          "label": "Auto",
+          "set": {
+            "Mods/emu_saves": "1"
+          }
+        },
+        {
+          "label": "Eden",
+          "set": {
+            "Mods/emu_saves": "eden"
+          }
+        },
+        {
+          "label": "Ryujinx",
+          "set": {
+            "Mods/emu_saves": "ryujinx"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "Mods/emu_saves": "0"
+          }
+        }
       ],
-      "defaults": { "Mods/emu_saves": "1" }
+      "defaults": {
+        "Mods/emu_saves": "1"
+      }
     },
     {
       "id": "rewind",
@@ -182,22 +371,59 @@
       "help": "Rolling snapshots; Shift+F10 steps back. F9 saves a state, F10 loads it.",
       "group": "Save states",
       "choices": [
-        { "label": "On", "set": { "Save states/rewind": "1" } },
-        { "label": "Off", "set": { "Save states/rewind": "0" } }
+        {
+          "label": "On",
+          "set": {
+            "Save states/rewind": "1"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "Save states/rewind": "0"
+          }
+        }
       ],
-      "defaults": { "Save states/rewind": "1" }
+      "defaults": {
+        "Save states/rewind": "1"
+      }
     }
   ],
   "actions": [
-    { "id": "saves", "label": "Saves", "help": "Your save data.", "open": "saves" },
-    { "id": "logs", "label": "Logs", "help": "The game's log, to send with a bug report.", "open": "logs" }
+    {
+      "id": "saves",
+      "label": "Saves",
+      "help": "Your save data.",
+      "open": "saves"
+    },
+    {
+      "id": "logs",
+      "label": "Logs",
+      "help": "The game's log, to send with a bug report.",
+      "open": "logs"
+    }
   ],
   "looks": {
     "graphics": "opengl"
   },
   "system": {
-    "windows": { "version": "10", "graphics": { "opengl": "4.1" } },
-    "linux": { "glibc": "2.35", "graphics": { "opengl": "4.1" } },
-    "macos": { "version": "13", "graphics": { "opengl": "4.1" } }
+    "windows": {
+      "version": "10",
+      "graphics": {
+        "opengl": "4.1"
+      }
+    },
+    "linux": {
+      "glibc": "2.35",
+      "graphics": {
+        "opengl": "4.1"
+      }
+    },
+    "macos": {
+      "version": "13",
+      "graphics": {
+        "opengl": "4.1"
+      }
+    }
   }
 }
