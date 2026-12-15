@@ -27,16 +27,12 @@ cp scripts/setup.py dist/package-mac/tools/
 [ -x tools/hactool ] && cp tools/hactool dist/package-mac/tools/ || true
 [ -x tools/zstd ] && cp tools/zstd dist/package-mac/tools/ || true
 
-# SDL2 dylib into Frameworks (from brew or SDL2_PREFIX). the exe references
-# @rpath/libSDL2-2.0.0.dylib, so keep that file name and add the rpath; the dylib's
-# own install id (an absolute build-machine path) is rewritten to match
+# Bundle the complete non-system Mach-O dependency closure for the game,
+# code module, hactool and zstd. Do not silently continue if a dylib is absent.
 PREFIX=${SDL2_PREFIX:-$(brew --prefix 2>/dev/null || echo /opt/homebrew)}
 [ -d "$PREFIX/lib" ] || PREFIX=/usr/local
-if [ -f "$PREFIX/lib/libSDL2-2.0.0.dylib" ]; then
-  cp "$PREFIX/lib/libSDL2-2.0.0.dylib" "$APP/Contents/Frameworks/libSDL2-2.0.0.dylib"
-  install_name_tool -id @rpath/libSDL2-2.0.0.dylib "$APP/Contents/Frameworks/libSDL2-2.0.0.dylib" || true
-  install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/$OUT_NAME" || true
-fi
+export SDL2_PREFIX="$PREFIX"
+python3 scripts/bundle_macos_deps.py "$APP"
 
 # icon from the control dump if present (game/control/icon_AmericanEnglish.dat is a JPEG)
 if [ -f "$EXTRACTED_DIR/control/icon_AmericanEnglish.dat" ]; then
