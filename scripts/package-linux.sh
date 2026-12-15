@@ -54,7 +54,7 @@ cat > "$APPDIR/$OUT_NAME.svg" <<'EOF'
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#222"/><path d="M28 92V36h18l18 27 18-27h18v56H82V65L64 91 46 65v27z" fill="#fff"/></svg>
 EOF
 cp "$APPDIR/$OUT_NAME.svg" "$APPDIR/.DirIcon"
-APPIMAGE_ARCH=x86_64 "$APPIMAGETOOL" "$APPDIR" "dist/$LAUNCHER_NAME.AppImage"
+ARCH=x86_64 "$APPIMAGETOOL" "$APPDIR" "dist/$LAUNCHER_NAME.AppImage"
 chmod +x "dist/$LAUNCHER_NAME.AppImage"
 file "dist/$LAUNCHER_NAME.AppImage" | grep -qi 'AppImage\|ELF' || { echo "AppImage output failed file-type check" >&2; exit 1; }
 echo "packaged: dist/$LAUNCHER_NAME.AppImage"
