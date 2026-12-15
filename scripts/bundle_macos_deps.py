@@ -3,7 +3,10 @@
 import os, pathlib, shutil, subprocess, sys
 app=pathlib.Path(sys.argv[1]).resolve()
 frameworks=app/"Contents/Frameworks"
-prefix=pathlib.Path(os.environ.get("SDL2_PREFIX", os.environ.get("BREW_PREFIX", "/opt/homebrew"))).resolve()
+prefix_value=os.environ.get("SDL2_PREFIX") or os.environ.get("BREW_PREFIX")
+if not prefix_value and shutil.which("brew"):
+    prefix_value=subprocess.check_output(["brew","--prefix"],text=True).strip()
+prefix=pathlib.Path(prefix_value or "/opt/homebrew").resolve()
 frameworks.mkdir(parents=True,exist_ok=True)
 def run(args,check=True):
     return subprocess.run(args,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=check)
