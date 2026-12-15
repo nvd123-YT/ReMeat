@@ -19,6 +19,7 @@ def locate(name):
     return None
 queue=[p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".exe",".dll")]
 seen=set()
+missing=[]
 while queue:
     binary=queue.pop(0).resolve()
     if binary in seen: continue
@@ -33,8 +34,12 @@ while queue:
             if staged.suffix.lower()==".dll": queue.append(staged)
             continue
         src=locate(dep)
-        if not src: raise RuntimeError(f"unbundled Windows dependency: {dep} imported by {binary}")
+        if not src:
+            missing.append(f"{dep} imported by {binary}")
+            continue
         dest=root/dep
         shutil.copy2(src,dest)
         queue.append(dest)
+if missing:
+    raise RuntimeError("unbundled Windows dependencies:\\n  " + "\\n  ".join(sorted(set(missing))))
 print(f"PE dependency closure audited: {len(seen)} files")
