@@ -13,8 +13,8 @@ cp "$SRC/${OUT_NAME}_data/control.nacp" "$SRC/${OUT_NAME}_data/icon_AmericanEngl
 cp recomplauncher.json "$PKG/"
 cp scripts/FIRST-RUN.txt "$PKG/"
 mkdir -p "$PKG/tools" && cp scripts/setup.py "$PKG/tools/"
-[ -x tools/hactool.exe ] && cp tools/hactool.exe "$PKG/tools/" || true
-[ -x tools/hactool ] && cp tools/hactool "$PKG/tools/hactool.exe" || true
+if [ -x tools/hactool.exe ]; then cp tools/hactool.exe "$PKG/tools/";
+elif [ -x tools/hactool ] && [ "$(head -c 2 tools/hactool 2>/dev/null)" = "MZ" ]; then cp tools/hactool "$PKG/tools/hactool.exe"; fi
 [ -x tools/zstd.exe ] && cp tools/zstd.exe "$PKG/tools/" || true
 # The build runs under MinGW on the Linux CI runner. Copy the recursive PE
 # runtime closure (libstdc++, libgcc, winpthread, etc.) and fail on any

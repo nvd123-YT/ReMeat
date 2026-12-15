@@ -20,8 +20,10 @@ cp recomplauncher.json "$PKG/"
 cp scripts/FIRST-RUN.txt "$PKG/"
 mkdir -p "$PKG/tools"
 cp scripts/setup.py "$PKG/tools/"
-[ ! -x tools/hactool ] || cp tools/hactool "$PKG/tools/"
-[ ! -x tools/zstd ] || cp tools/zstd "$PKG/tools/"
+if [ -x tools/hactool.linux ]; then cp tools/hactool.linux "$PKG/tools/hactool";
+elif [ -x tools/hactool ] && [ "$(head -c 4 tools/hactool 2>/dev/null | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then cp tools/hactool "$PKG/tools/"; fi
+if [ -x tools/zstd.linux ]; then cp tools/zstd.linux "$PKG/tools/zstd";
+elif [ -x tools/zstd ] && [ "$(head -c 4 tools/zstd 2>/dev/null | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then cp tools/zstd "$PKG/tools/"; fi
 command -v patchelf >/dev/null 2>&1 || { echo "patchelf is required to make the Linux bundle relocatable" >&2; exit 1; }
 python3 scripts/bundle_linux_deps.py "$PKG"
 tar -czf "dist/$LAUNCHER_NAME-linux.tar.gz" -C "$PKG" .
