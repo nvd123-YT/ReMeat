@@ -58,13 +58,16 @@ while queue:
             queue.append(dest)
 # Rewrite all private references and add per-binary loader-relative rpaths.
 for binary in [p for p in app.rglob("*") if p.is_file() and macho(p)]:
-    rel=os.path.relpath(frameworks,binary.parent)
-    rpath="@loader_path" if rel=="." else "@loader_path/"+rel
-    lc=run(["otool","-l",str(binary)]).stdout
-    if rpath not in lc:
-        run(["install_name_tool","-add_rpath",rpath,str(binary)])
-    for dep in deps(binary):
-        if dep.startswith(("/System/","/usr/lib/")): continue
+    private_deps=[dep for dep in deps(binary) if not dep.startswith(("/System/","/usr/lib/"))]
+    # Static tools (notably hactool) need no loader path. Avoid mutating their
+    # Mach-O headers unnecessarily; older binaries may have no load-command padding.
+    if private_deps:
+        rel=os.path.relpath(frameworks,binary.parent)
+        rpath="@loader_path" if rel=="." else "@loader_path/"+rel
+        lc=run(["otool","-l",str(binary)]).stdout
+        if rpath not in lc:
+            run(["install_name_tool","-add_rpath",rpath,str(binary)])
+    for dep in private_deps:
         name=dep.rsplit("/",1)[-1]
         if not (frameworks/name).is_file():
             raise RuntimeError(f"missing staged framework {name} referenced by {binary}")
