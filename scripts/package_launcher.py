@@ -133,7 +133,16 @@ def main():
                 shutil.copy2(os.path.realpath(hits[0]), dst)
                 lib_paths.append(dst)
 
+        if a.platform == "macos" and lib_paths:
+            # games dropped into games/<name>/ carry an @executable_path/../Frameworks rpath
+            # (the ReMeat .app layout): one shared Frameworks folder there serves them all, and
+            # adding an rpath to their exe often fails (no header padding in older builds)
+            fwdir = os.path.join(root, "games", "Frameworks")
+            os.makedirs(fwdir, exist_ok=True)
+            shutil.copy2(lib_paths[0], os.path.join(fwdir, os.path.basename(lib_paths[0])))
+
         exe = os.path.join(exedir, TOOL_NAME[a.platform])
+        game_exes = []
         if a.game_dir:
             name = os.path.basename(os.path.normpath(a.game_dir))
             gd = os.path.join(root, "games", name)
@@ -149,11 +158,16 @@ def main():
                 if os.path.exists(gexe):  # exe is in Resources/games/<name>/, libs in MacOS/lib/
                     subprocess.run(["install_name_tool", "-add_rpath",
                                     "@executable_path/../../../MacOS/lib", gexe], capture_output=True)
+                    game_exes.append(gexe)
 
         if a.platform == "macos":
             mac_fix_names(root, exe, lib_paths)
             subprocess.run(["codesign", "--force", "--deep", "--sign", "-",
                             os.path.join(stage, "SwitchRecomp.app")], capture_output=True)
+            # a seeded game exe keeps its old .app signature (bound to that app's Info.plist, invalid
+            # here, and invalidated by the rpath edit): sign it standalone as the last word
+            for gexe in game_exes:
+                subprocess.run(["codesign", "--force", "--sign", "-", gexe], capture_output=True)
 
         for p in [exe] + lib_paths:
             os.chmod(p, 0o755)
