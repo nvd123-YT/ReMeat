@@ -113,7 +113,7 @@
       "python"
     ],
     "args": [
-      "{install}/scripts/setup.py",
+      "{install}/tools/setup.py",
       "--progress-lines",
       "--game={input:game}",
       "--keys={input:keys}",
