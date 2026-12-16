@@ -113,9 +113,9 @@
       "python"
     ],
     "args": [
-      "{install}/tools/setup.py",
-      "--progress-lines",
       "{install}/scripts/setup.py",
+      "--progress-lines",
+      "--game={input:game}",
       "--keys={input:keys}",
       "--titlekeys={input:titlekeys}",
       "--dest={install}",
