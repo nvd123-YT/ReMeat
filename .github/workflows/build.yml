@@ -25,6 +25,10 @@ jobs:
           test -f scripts/bundle_macos_deps.py
           test -f scripts/bundle_windows_deps.py
           python3 -m py_compile scripts/bundle_linux_deps.py scripts/bundle_macos_deps.py scripts/bundle_windows_deps.py scripts/package_launcher.py
+          cc -std=c11 -O2 -Wall -Wextra -Werror scripts/setup-launcher.c -o /tmp/setup-launcher-linux
+          python3 -m json.tool recomplauncher.json >/dev/null
+          grep -Fq '"tools/setup-launcher.exe"' recomplauncher.json
+          grep -Fq '"tools/setup-launcher"' recomplauncher.json
           sh -n scripts/build.sh scripts/package-linux.sh scripts/package-mac.sh scripts/package-win.sh
           grep -q 'appimagetool' scripts/package-linux.sh
           grep -q 'bundle_macos_deps.py' scripts/package-mac.sh
@@ -35,6 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive, clean: false }
+      - name: Validate macOS setup launcher
+        run: cc -std=c11 -O2 -Wall -Wextra -Werror scripts/setup-launcher.c -o /tmp/setup-launcher-macos
       - name: Install SDL2
         run: brew install sdl2 sdl2_ttf sdl2_image pkg-config zstd
       - name: Build hactool
@@ -85,6 +91,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential python3 libsdl2-dev libx11-dev libgl-dev libegl-dev \
             libsdl2-ttf-dev libsdl2-image-dev pkg-config mingw-w64 gcc-mingw-w64-x86-64-win32 squashfs-tools zip zstd patchelf librsvg2-bin zlib1g-dev
+      - name: Validate Windows setup launcher
+        run: |
+          x86_64-w64-mingw32-gcc -std=c11 -O2 -Wall -Wextra -Werror -static -municode scripts/setup-launcher.c -o /tmp/setup-launcher.exe
+          file /tmp/setup-launcher.exe | grep -q 'PE32+'
       - name: Install AppImage tooling
         run: |
           curl -fsSL https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o /usr/local/bin/appimagetool
