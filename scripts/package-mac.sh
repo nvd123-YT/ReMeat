@@ -18,12 +18,15 @@ mkdir -p "$APP/Contents/MacOS/mods" "$APP/Contents/MacOS/states"
 # the first-launch extractor rides inside the app too, so a dragged-out .app can still set itself up
 mkdir -p "$APP/Contents/MacOS/tools"
 cp scripts/setup.py "$APP/Contents/MacOS/tools/"
+cc -O2 -Wall -Wextra scripts/setup-launcher.c -o "$APP/Contents/MacOS/tools/setup-launcher"
 [ -x tools/hactool ] && cp tools/hactool "$APP/Contents/MacOS/tools/" || true
 [ -x tools/zstd ] && cp tools/zstd "$APP/Contents/MacOS/tools/" || true
 cp recomplauncher.json dist/package-mac/
 cp scripts/FIRST-RUN.txt dist/package-mac/
 mkdir -p dist/package-mac/tools
 cp scripts/setup.py dist/package-mac/tools/
+cc -O2 -Wall -Wextra scripts/setup-launcher.c -o "dist/package-mac/tools/setup-launcher"
+cp "dist/package-mac/tools/setup-launcher" "$APP/Contents/MacOS/tools/setup-launcher"
 [ -x tools/hactool ] && cp tools/hactool dist/package-mac/tools/ || true
 [ -x tools/zstd ] && cp tools/zstd dist/package-mac/tools/ || true
 # The outer tools/ copies are also directly executable by setup helpers;
