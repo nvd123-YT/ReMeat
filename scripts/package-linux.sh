@@ -20,6 +20,7 @@ cp recomplauncher.json "$PKG/"
 cp scripts/FIRST-RUN.txt "$PKG/"
 mkdir -p "$PKG/tools"
 cp scripts/setup.py "$PKG/tools/"
+cc -O2 -Wall -Wextra scripts/setup-launcher.c -o "$PKG/tools/setup-launcher"
 if [ -x tools/hactool.linux ]; then cp tools/hactool.linux "$PKG/tools/hactool";
 elif [ -x tools/hactool ] && [ "$(head -c 4 tools/hactool 2>/dev/null | od -An -tx1 | tr -d ' \n')" = "7f454c46" ]; then cp tools/hactool "$PKG/tools/"; fi
 if [ -x tools/zstd.linux ]; then cp tools/zstd.linux "$PKG/tools/zstd";
