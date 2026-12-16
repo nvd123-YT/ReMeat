@@ -142,6 +142,10 @@
           "if": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy.ini"
         },
         {
+          "path": "{install}/Contents/MacOS/SuperMeatBoy.ini",
+          "if": "{install}/Contents/MacOS/SuperMeatBoy.ini"
+        },
+        {
           "path": "{install}/SuperMeatBoy.ini"
         }
       ]
@@ -154,7 +158,12 @@
         "if": "{install}/SuperMeatBoy_data/save"
       },
       {
-        "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save"
+        "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save",
+        "if": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save"
+      },
+      {
+        "path": "{install}/Contents/MacOS/SuperMeatBoy_data/save",
+        "if": "{install}/Contents/MacOS/SuperMeatBoy_data/save"
       }
     ],
     "logs": [
@@ -163,13 +172,19 @@
         "if": "{install}/SuperMeatBoy.log"
       },
       {
-        "path": "{install}/ReMeat.app/Contents/MacOS"
+        "path": "{install}/ReMeat.app/Contents/MacOS",
+        "if": "{install}/ReMeat.app/Contents/MacOS"
+      },
+      {
+        "path": "{install}/Contents/MacOS",
+        "if": "{install}/Contents/MacOS"
       }
     ]
   },
   "saves": [
     "{install}/SuperMeatBoy_data/save",
-    "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save"
+    "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save",
+    "{install}/Contents/MacOS/SuperMeatBoy_data/save"
   ],
   "settings": [
     {
