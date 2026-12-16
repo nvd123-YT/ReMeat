@@ -33,9 +33,6 @@ cp "dist/package-mac/tools/setup-launcher" "$APP/Contents/MacOS/tools/setup-laun
 # bundle their dylib closure instead of relying on the build machine's Homebrew.
 python3 scripts/bundle_macos_deps.py dist/package-mac/tools
 
-# Also support RecompLauncher treating the .app itself as the install folder.
-mkdir -p "$APP/tools"
-cp -R dist/package-mac/tools/. "$APP/tools/"
 
 # Bundle the complete non-system Mach-O dependency closure for the game,
 # code module, hactool and zstd. Do not silently continue if a dylib is absent.
