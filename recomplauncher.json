@@ -32,8 +32,14 @@
       "id": "keys",
       "label": "Your Nintendo Switch prod.keys",
       "role": "key",
-      "shared": "switch.prod-keys",
-      "optional": true
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "keys"
+          ]
+        }
+      ]
     },
     {
       "id": "titlekeys",
@@ -109,18 +115,14 @@
     "args": [
       "{install}/tools/setup.py",
       "--progress-lines",
-      "--game={input:game}",
+      "{install}/scripts/setup.py",
       "--keys={input:keys}",
       "--titlekeys={input:titlekeys}",
       "--dest={install}",
       "--update={input:update}",
       "--dlc={input:dlc1}"
     ],
-    "label": "Extracting your game (about a minute)",
-    "done": [
-      "{install}/SuperMeatBoy_data/romfs",
-      "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/romfs"
-    ]
+    "label": "Extracting your game (about a minute)"
   },
   "start": {
     "program": [
