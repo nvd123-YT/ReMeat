@@ -13,6 +13,7 @@ cp "$SRC/${OUT_NAME}_data/control.nacp" "$SRC/${OUT_NAME}_data/icon_AmericanEngl
 cp recomplauncher.json "$PKG/"
 cp scripts/FIRST-RUN.txt "$PKG/"
 mkdir -p "$PKG/tools" && cp scripts/setup.py "$PKG/tools/"
+x86_64-w64-mingw32-gcc -O2 -static -municode scripts/setup-launcher.c -o "$PKG/tools/setup-launcher.exe"
 if [ -x tools/hactool.exe ]; then cp tools/hactool.exe "$PKG/tools/";
 elif [ -x tools/hactool ] && [ "$(head -c 2 tools/hactool 2>/dev/null)" = "MZ" ]; then cp tools/hactool "$PKG/tools/hactool.exe"; fi
 [ -x tools/zstd.exe ] && cp tools/zstd.exe "$PKG/tools/" || true
