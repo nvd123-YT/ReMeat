@@ -122,7 +122,10 @@
       "--update={input:update}",
       "--dlc={input:dlc1}"
     ],
-    "label": "Extracting your game (about a minute)"
+    "label": "Extracting your game (about a minute)",
+    "done": [
+      "{install}/.recomplauncher-setup.done"
+    ]
   },
   "start": {
     "program": [
